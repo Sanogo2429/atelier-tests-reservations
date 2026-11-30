@@ -1,0 +1,29 @@
+# Lance tous les tests à chaque push et à chaque pull request.
+# Le badge devient vert quand tout passe, rouge si un test échoue.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restaurer les paquets
+        run: dotnet restore
+
+      - name: Compiler
+        run: dotnet build --no-restore
+
+      - name: Lancer les tests avec la couverture
+        run: dotnet test --no-build --collect:"XPlat Code Coverage" --results-directory ./coverage
+
+      # TODO (étudiants) : publier le rapport de couverture
+      # et faire échouer la pipeline si elle passe sous 70 %.
