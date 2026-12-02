@@ -98,6 +98,6 @@ public class ReservationService
     private bool EstEnConflit(string codeSalle, Creneau creneau)
     {
         return _reservations.ParSalle(codeSalle)
-            .Any(r => r.Creneau.Chevauche(creneau));
+            .Any(r => !r.Annulee && r.Creneau.Chevauche(creneau));
     }
 }

@@ -27,13 +27,15 @@ public class ReservationRecurrenteService
             throw new ReservationInvalideException($"Une série compte de 1 à {NombreMaxSemaines} semaines.");
 
         var serieId = Guid.NewGuid();
-        var resultat = new List<Reservation>();
+        var occurrences = Occurrences(premierCreneau, nombreSemaines).ToList();
 
-        foreach (var creneau in Occurrences(premierCreneau, nombreSemaines))
-        {
-            var reservation = _reservationService.Reserver(codeSalle, creneau, participants, emailOrganisateur, serieId);
-            resultat.Add(reservation);
-        }
+        foreach (var creneau in occurrences)
+            _reservationService.VerifierDisponibilite(codeSalle, creneau, participants);
+
+        var resultat = occurrences
+            .Select(creneau => _reservationService.Reserver(
+                codeSalle, creneau, participants, emailOrganisateur, serieId))
+            .ToList();
 
         return resultat;
     }
@@ -46,7 +48,7 @@ public class ReservationRecurrenteService
             var creneau = premier.DecalerDe(TimeSpan.FromDays(7 * semaine));
             var feries = _joursFeries.DeLAnnee(creneau.Debut.Year);
 
-            if (feries.Contains(creneau.Debut))
+            if (feries.Any(jour => jour.Date == creneau.Debut.Date))
                 continue;
 
             yield return creneau;
