@@ -24,13 +24,13 @@ public static class ReglesReservation
         if (creneau.Duree < DureeMin)
             throw new ReservationInvalideException("Durée minimale : 30 minutes.");
 
-        if (creneau.Duree.Hours > DureeMax.Hours)
+        if (creneau.Duree > DureeMax)
             throw new ReservationInvalideException("Durée maximale : 4 heures.");
 
         if (creneau.Debut.TimeOfDay < Ouverture || creneau.Fin.TimeOfDay > Fermeture)
             throw new ReservationInvalideException("L'école est ouverte de 8 h à 20 h.");
 
-        if (creneau.Debut < maintenant.Date)
+        if (creneau.Debut < maintenant)
             throw new ReservationInvalideException("Impossible de réserver dans le passé.");
     }
 
@@ -39,7 +39,7 @@ public static class ReglesReservation
         if (participants < 1)
             throw new ReservationInvalideException("Il faut au moins 1 participant.");
 
-        if (participants >= salle.Capacite)
+        if (participants > salle.Capacite)
             throw new CapaciteDepasseeException(salle.Capacite, participants);
     }
 }

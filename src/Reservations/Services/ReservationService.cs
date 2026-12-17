@@ -63,7 +63,7 @@ public class ReservationService
         _reservations.Ajouter(reservation);
 
         _notifications.Envoyer(
-            salle.EmailResponsable,
+            emailOrganisateur,
             "Réservation confirmée",
             $"Votre réservation {reservation} est confirmée. Montant : {prix:0.00} € TTC.");
 
@@ -75,8 +75,13 @@ public class ReservationService
         var reservation = _reservations.Trouver(idReservation)
                           ?? throw new ReservationIntrouvableException(idReservation);
 
-        if (reservation.EmailOrganisateur != emailDemandeur)
+        if (!string.Equals(
+   reservation.EmailOrganisateur.Trim(),
+   emailDemandeur.Trim(),
+   StringComparison.OrdinalIgnoreCase))
+        {
             throw new AnnulationNonAutoriseeException();
+        }
 
         reservation.Annulee = true;
         _reservations.MettreAJour(reservation);
@@ -89,15 +94,18 @@ public class ReservationService
         ReglesReservation.VerifierCreneau(creneau, _horloge.Maintenant);
 
         return _salles.Toutes()
+            .Where(s => !s.EnMaintenance)
             .Where(s => s.Capacite >= participants)
             .Where(s => !EstEnConflit(s.Code, creneau))
             .OrderBy(s => s.Capacite)
-            .ThenBy(s => s.Code);
+            .ThenBy(s => s.Code)
+.ToList();
     }
 
     private bool EstEnConflit(string codeSalle, Creneau creneau)
     {
         return _reservations.ParSalle(codeSalle)
-            .Any(r => r.Creneau.Chevauche(creneau));
+            .Any(r => !r.Annulee &&
+                      r.Creneau.Chevauche(creneau));
     }
 }
